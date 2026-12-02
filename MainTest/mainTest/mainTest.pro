@@ -5,7 +5,7 @@ CONFIG -= qt
 
 SOURCES += \
         main.cpp \
-        maxheap.cpp
+        priorityqueue.cpp
 
 HEADERS += \
-    maxheap.h
+    priorityqueue.h
