@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
-template <typename T>
+template <typename K, typename V>
 class Bucked
 {
 public:
@@ -14,17 +14,17 @@ public:
         Node* next = nullptr;
         Node* left = nullptr;
         Node* right = nullptr;
-        long long key = 0;
-        T value;
+        K key;
+        V value;
 
         Node(){}
-        Node(long long key, T value);
+        Node(K key, V value);
     };
 
-    void insert(long long key, T value);
-    T* find(long long key);
-    void erase(long long key);
-    std::vector<std::pair<long long, T>> extractAll();
+    void insert(K key, V value);
+    V* find(K key);
+    void erase(K key);
+    std::vector<std::pair<K, V>> extractAll();
     void clear();
     int size();
 
@@ -41,20 +41,20 @@ private:
 };
 
 
-template<typename T>
-Bucked<T>::Bucked()
+template<typename K, typename V>
+Bucked<K, V>::Bucked()
 {
 
 }
 
-template<typename T>
-Bucked<T>::~Bucked()
+template<typename K, typename V>
+Bucked<K, V>::~Bucked()
 {
     clear();
 }
 
-template<typename T>
-void Bucked<T>::insert(long long key, T value)
+template<typename K, typename V>
+void Bucked<K, V>::insert(K key, V value)
 {
     if(root == nullptr){
         root = new Node(key, value);
@@ -88,7 +88,7 @@ void Bucked<T>::insert(long long key, T value)
     bool isRight = false;
 
     while(true){
-        if(key > n->key){
+        if(n->key < key){
             isRight = true;
             if(n->right == nullptr) break;
             n = n->right;
@@ -110,8 +110,8 @@ void Bucked<T>::insert(long long key, T value)
     ++count;
 }
 
-template<typename T>
-T* Bucked<T>::find(long long key)
+template<typename K, typename V>
+V* Bucked<K, V>::find(K key)
 {
     Node* n = root;
     if(!isTree){
@@ -122,7 +122,7 @@ T* Bucked<T>::find(long long key)
         return nullptr;
     }else{
         while(n != nullptr){
-            if(key > n->key){
+            if(n->key < key){
                 n = n->right;
             }else if(key < n->key){
                 n = n->left;
@@ -134,43 +134,9 @@ T* Bucked<T>::find(long long key)
     }
 }
 
-template<typename T>
-void Bucked<T>::erase(long long key)
+template<typename K, typename V>
+void Bucked<K, V>::erase(K key)
 {
-    // Node* n = root;
-    // if(!isTree){
-    //     if(n->key == key){
-    //         root = n->next;
-    //         delete n;
-    //     }
-    //     while(n->next != nullptr && n->next->key != key){
-    //         n = n->next;
-    //     }
-    //     if(n->next == nullptr) throw std::invalid_argument("Такого элемента нет");
-    //     Node* t = n->next;
-    //     n->next = n->next->next;
-    //     delete t;
-    // }else{
-    //     Node* parent = root;
-    //     while(true){
-    //         if(key > n->key){
-    //             if(n->right == nullptr) throw std::invalid_argument("Такого элемента нет");
-    //             parent = n;
-    //             n = n->right;
-    //         }else if(key < n->key){
-    //             if(n->left == nullptr) throw std::invalid_argument("Такого элемента нет");
-    //             parent = n;
-    //             n = n->left;
-    //         }else{
-    //             //return n;
-    //             break;
-    //         }
-    //         if(parent == n){
-
-    //         }
-    //     }
-    // }
-
     if(root == nullptr){
         throw std::out_of_range("Бакет пуст, элемент не найден");
     }
@@ -247,10 +213,10 @@ void Bucked<T>::erase(long long key)
     }
 }
 
-template<typename T>
-std::vector<std::pair<long long, T> > Bucked<T>::extractAll()
+template<typename K, typename V>
+std::vector<std::pair<K, V>> Bucked<K, V>::extractAll()
 {
-    std::vector<std::pair<long long, T>> res;
+    std::vector<std::pair<K, V>> res;
 
     if(!isTree){
         Node* curr = root;
@@ -277,8 +243,8 @@ std::vector<std::pair<long long, T> > Bucked<T>::extractAll()
     return res;
 }
 
-template<typename T>
-void Bucked<T>::clear()
+template<typename K, typename V>
+void Bucked<K, V>::clear()
 {
     if(!isTree){
         Node* curr = root;
@@ -303,14 +269,14 @@ void Bucked<T>::clear()
     isTree = false;
 }
 
-template<typename T>
-int Bucked<T>::size()
+template<typename K, typename V>
+int Bucked<K, V>::size()
 {
     return count;
 }
 
-template<typename T>
-void Bucked<T>::toList()
+template<typename K, typename V>
+void Bucked<K, V>::toList()
 {
     if(!isTree || root == nullptr){
         isTree = false;
@@ -352,8 +318,8 @@ void Bucked<T>::toList()
     isTree = false;
 }
 
-template<typename T>
-void Bucked<T>::toTree()
+template<typename K, typename V>
+void Bucked<K, V>::toTree()
 {
     if(isTree || root == nullptr) return;
 
@@ -371,7 +337,7 @@ void Bucked<T>::toTree()
         }else{
             Node* treeCurr = root;
             while(true){
-                if(n->key > treeCurr->key){
+                if(treeCurr->key < n->key){
                     if(treeCurr->right == nullptr){
                         treeCurr->right = n;
                         break;
@@ -392,8 +358,8 @@ void Bucked<T>::toTree()
     isTree = true;
 }
 
-template<typename T>
-void Bucked<T>::addToStack(Node *n, std::stack<Node *> &st)
+template<typename K, typename V>
+void Bucked<K, V>::addToStack(Node *n, std::stack<Node *> &st)
 {
     if(n->left != nullptr){
         addToStack(n->left, st);
@@ -404,8 +370,8 @@ void Bucked<T>::addToStack(Node *n, std::stack<Node *> &st)
     st.push(n);
 }
 
-template<typename T>
-Bucked<T>::Node::Node(long long key, T value)
+template<typename K, typename V>
+Bucked<K, V>::Node::Node(K key, V value)
 {
     this->key = key;
     this->value = value;
