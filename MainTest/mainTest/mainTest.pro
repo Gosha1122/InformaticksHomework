@@ -4,4 +4,10 @@ CONFIG -= app_bundle
 CONFIG -= qt
 
 SOURCES += \
-        main.cpp
+        bucked.cpp\
+        main.cpp \
+        map.cpp
+
+HEADERS += \
+    bucked.h \
+    map.h
