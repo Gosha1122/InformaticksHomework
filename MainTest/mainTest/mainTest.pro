@@ -5,6 +5,7 @@ CONFIG -= qt
 
 SOURCES += \
         binarytree.cpp \
+        doc_test_bst.cpp \
         main.cpp
 
 HEADERS += \

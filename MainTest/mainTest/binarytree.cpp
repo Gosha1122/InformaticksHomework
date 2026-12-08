@@ -86,23 +86,45 @@ void BinaryTree::insert(Node* node, int value)
 
 BinaryTree::Node* BinaryTree::erase(Node* node, int value)
 {
+    if(node == nullptr) return nullptr;
+
     if(node->value == value){
-        if(node->count == 1){
-            if(node->right == nullptr){
-                Node* left = node->left;
-                node->left = nullptr;
-                delete node;
-                return left;
-            }
+        if(node->count > 1){
+            node->count--;
+            return node;
+        }
+        if(node->left == nullptr){
             Node* right = node->right;
             node->right = nullptr;
             delete node;
             return right;
-        }else{
-            node->count--;
-            return node;
         }
-    }else if (node->value > value){
+        if(node->right == nullptr){
+            Node* left = node->left;
+            node->left = nullptr;
+            delete node;
+            return left;
+        }
+
+        Node* parent = node;
+        Node* suc = node->right;
+        while(suc->left != nullptr){
+            parent = suc;
+            suc = suc->left;
+        }
+        node->value = suc->value;
+        node->count = suc->count;
+        if(parent == node){
+            node->right = suc->right;
+        }else{
+            parent->left = suc->right;
+        }
+        suc->right = nullptr;
+        delete suc;
+        return node;
+    }
+
+    if(node->value > value){
         if(node->left != nullptr){
             node->left = erase(node->left, value);
         }
