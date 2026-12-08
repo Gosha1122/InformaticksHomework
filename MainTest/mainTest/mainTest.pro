@@ -4,6 +4,7 @@ CONFIG -= app_bundle
 CONFIG -= qt
 
 SOURCES += \
+        doc_test_trie.cpp \
         main.cpp \
         trie.cpp
 
