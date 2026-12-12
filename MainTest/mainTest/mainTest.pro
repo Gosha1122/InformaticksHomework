@@ -4,6 +4,7 @@ CONFIG -= app_bundle
 CONFIG -= qt
 
 SOURCES += \
+        doc_test_stack.cpp \
         main.cpp \
         stack.cpp
 
