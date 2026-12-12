@@ -5,6 +5,7 @@ CONFIG -= qt
 
 SOURCES += \
         bucked.cpp\
+        doc_test_map.cpp \
         main.cpp \
         map.cpp
 

@@ -25,6 +25,8 @@ private:
     int count_elements = 0;
     int count_buckeds = 0;
 
+    int index_of(long long hash) const;
+
     void reHeshing();
 };
 
@@ -49,7 +51,7 @@ void Map<T1, T2>::insert(T1 key, T2 value)
     if((double)(count_elements + 1) / count_buckeds > 1.0){
         reHeshing();
     }
-    bucks[hash % count_buckeds].insert(hash, value);
+    bucks[index_of(hash)].insert(hash, value);
     count_elements++;
 }
 
@@ -57,15 +59,23 @@ template<typename T1, typename T2>
 void Map<T1, T2>::erase(T1 key)
 {
     long long hash = hashing(key);
-    bucks[hash % count_buckeds].erase(hash);
+    bucks[index_of(hash)].erase(hash);
     count_elements--;
+}
+
+template<typename T1, typename T2>
+int Map<T1, T2>::index_of(long long hash) const
+{
+    long long idx = hash % count_buckeds;
+    if(idx < 0) idx += count_buckeds;
+    return static_cast<int>(idx);
 }
 
 template<typename T1, typename T2>
 T2 Map<T1, T2>::get(T1 key)
 {
     long long hash = hashing(key);
-    T2* t = bucks[hash % count_buckeds].find(hash);
+    T2* t = bucks[index_of(hash)].find(hash);
     if(t == nullptr){
         throw std::out_of_range("Нету элемента с таким ключом");
     }
@@ -76,7 +86,7 @@ template<typename T1, typename T2>
 void Map<T1, T2>::update(T1 key, T2 value)
 {
     long long hash = hashing(key);
-    T2* t = bucks[hash % count_buckeds].find(hash);
+    T2* t = bucks[index_of(hash)].find(hash);
     if(t == nullptr){
         throw std::out_of_range("Нету элемента с таким ключом");
     }
@@ -87,7 +97,7 @@ template<typename T1, typename T2>
 bool Map<T1, T2>::contains(T1 key)
 {
     long long hash = hashing(key);
-    return bucks[hash % count_buckeds].find(hash) != nullptr;
+    return bucks[index_of(hash)].find(hash) != nullptr;
 }
 
 template<typename T1, typename T2>
@@ -120,7 +130,8 @@ void Map<T1, T2>::reHeshing()
     bucks.clear();
     bucks.resize(count_buckeds);
     for(size_t i = 0; i < elements.size(); i++){
-        bucks[elements[i].first % count_buckeds].insert(elements[i].first, elements[i].second);
+        long long h = elements[i].first;
+        bucks[index_of(h)].insert(h, elements[i].second);
     }
 }
 
